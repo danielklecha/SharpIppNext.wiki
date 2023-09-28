@@ -1,5 +1,3 @@
-# IPP client examples
-
 ## [Print-Job](https://datatracker.ietf.org/doc/html/rfc2911#section-3.2.1)
 
 ```csharp
