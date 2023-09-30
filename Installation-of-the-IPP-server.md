@@ -1,5 +1,3 @@
-## Windows
-
 Start IPP server example and install printer anywhere.
 
 1. Add to Windows manually
