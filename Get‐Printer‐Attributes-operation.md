@@ -1,0 +1,37 @@
+```csharp
+using SharpIpp;
+using SharpIpp.Models;
+using SharpIpp.Protocol;
+using SharpIpp.Protocol.Models;
+using System.Text.Json;
+using System.Text.Json.Serialization;
+
+var uriString = "ipp://127.0.0.1:631";
+using var httpClient = new HttpClient(new HttpClientHandler
+{
+    ServerCertificateCustomValidationCallback = (message, cert, chain, errors) => true
+});
+var client = new SharpIppClient(httpClient, new IppProtocol());
+try
+{
+    var result = await client.GetPrinterAttributesAsync(new GetPrinterAttributesRequest
+    {
+        Version = new IppVersion(2,0),
+        OperationAttributes = new GetPrinterAttributesOperationAttributes
+        {
+            PrinterUri = new Uri(uriString)
+        }
+    });
+    var printer = result.Sections.FirstOrDefault(x => x.Tag == SectionTag.PrinterAttributesTag);
+    var options = new JsonSerializerOptions { WriteIndented = true };
+    options.Converters.Add(new JsonStringEnumConverter());
+    var json = JsonSerializer.Serialize(printer, options);
+    var path = Path.Combine(AppContext.BaseDirectory ?? Directory.GetCurrentDirectory(), "result.json");
+    await File.WriteAllTextAsync(path, json);
+    Console.WriteLine($"Result saved to: {path}");
+}
+catch (Exception ex)
+{
+    Console.WriteLine(ex);
+}
+```
