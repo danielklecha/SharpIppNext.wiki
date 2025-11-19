@@ -28,7 +28,14 @@ try
     var json = JsonSerializer.Serialize(printer, options);
     var path = Path.Combine(AppContext.BaseDirectory ?? Directory.GetCurrentDirectory(), "result.json");
     await File.WriteAllTextAsync(path, json);
-    Console.WriteLine($"Result saved to: {path}");
+    Console.WriteLine($"Success response saved to: {path}");
+}
+catch (IppResponseException ex) when (ex.ResponseMessage is not null)
+{
+    var json = JsonSerializer.Serialize(ex.ResponseMessage, options);
+    await File.WriteAllTextAsync(path, json);
+    Console.WriteLine(json);
+    Console.WriteLine($"Error response saved to: {path}");
 }
 catch (Exception ex)
 {
