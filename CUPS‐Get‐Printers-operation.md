@@ -1,5 +1,6 @@
 ```csharp
 using SharpIpp;
+using SharpIpp.Exceptions;
 using SharpIpp.Models;
 using SharpIpp.Protocol;
 using SharpIpp.Protocol.Models;
@@ -12,22 +13,22 @@ using var httpClient = new HttpClient(new HttpClientHandler
     ServerCertificateCustomValidationCallback = (message, cert, chain, errors) => true
 });
 var client = new SharpIppClient(httpClient, new IppProtocol());
+var options = new JsonSerializerOptions { WriteIndented = true };
+options.Converters.Add(new JsonStringEnumConverter());
+var path = Path.Combine(AppContext.BaseDirectory ?? Directory.GetCurrentDirectory(), "result.json");
 try
 {
     var result = await client.GetCUPSPrintersAsync(new CUPSGetPrintersRequest
     {
-        Version = new IppVersion(2,0),
+        Version = new IppVersion(2, 0),
         OperationAttributes = new CUPSGetPrintersOperationAttributes
         {
-            
+
             PrinterUri = new Uri(uriString)
         }
     });
     var printers = result.Sections.Where(x => x.Tag == SectionTag.PrinterAttributesTag).ToArray();
-    var options = new JsonSerializerOptions { WriteIndented = true };
-    options.Converters.Add(new JsonStringEnumConverter());
     var json = JsonSerializer.Serialize(printers, options);
-    var path = Path.Combine(AppContext.BaseDirectory ?? Directory.GetCurrentDirectory(), "result.json");
     await File.WriteAllTextAsync(path, json);
     Console.WriteLine($"Success response saved to: {path}");
 }
